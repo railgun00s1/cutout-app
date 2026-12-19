@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fde3d6" />
+    <meta name="description" content="Paste an image, remove its background or turn it into a coloring page or clipart, fix it by hand and save it upscaled. Free, no sign-in." />
+    <title>cutebg – background remover</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-DfU2AL2x.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DAQDbWOO.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="" width="26" height="26" />
+        <span>cutebg</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-open" class="btn" title="Open an image file (Ctrl+O)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z" /></svg>Open
+        </button>
+        <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden />
+        <span class="divider"></span>
+        <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V3L2 9l6 6v-4h6a4 4 0 0 1 0 8h-3v2h3a6 6 0 0 0 0-12z" /></svg>
+        </button>
+        <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7V3l6 6-6 6v-4h-6a4 4 0 0 0 0 8h3v2h-3a6 6 0 0 1 0-12z" /></svg>
+        </button>
+        <span class="divider"></span>
+        <button id="btn-save-top" class="btn primary" title="Save (Ctrl+S)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9l3-3 1.4 1.4L12 15.8 6.6 10.4 8 9l3 3zM4 17h2v2h12v-2h2v4H4z" /></svg>Save
+        </button>
+        <span class="divider"></span>
+        <button id="btn-panel-toggle" class="btn" title="Hide or show the tools panel (Tab)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zm12 2v12h4V6z" /></svg><span id="panel-toggle-label">Hide panel</span>
+        </button>        <button id="where" class="chip" title="Where the engine runs. Click to change.">This device</button>
+        <button id="btn-history" class="icon-btn" title="History: your past results (Ctrl+H)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8z" /></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Settings">          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage">
+        <div class="stage-title" aria-hidden="true">
+          <span id="doc-info">untitled</span>
+        </div>
+        <div class="stage-bar" id="stage-bar">
+        <div class="stage-tools stage-main" id="stage-main" role="toolbar" aria-label="Main tools">
+          <span class="tools-grip" id="tools-grip" title="Drag to move these tools (double-click: back to the corner)" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 3.6h-2.2V9h-2V5.1H8.8zM12 22.5l-3.2-3.6h2.2V15h2v3.9h2.2zM1.5 12l3.6-3.2v2.2H9v2H5.1v2.2zM22.5 12l-3.6 3.2v-2.2H15v-2h3.9V8.8z" /><circle cx="12" cy="12" r="2.2" /></svg>
+          </span>
+          <button id="btn-copy-top" class="icon-btn" title="Copy result (Ctrl+C)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11v13h-2V5H8zM4 7h11v14H4z" /></svg>
+          </button>
+          <button id="btn-paste" class="icon-btn" title="Paste image (Ctrl+V)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v2H9zM7 5H5v15h14V5h-2v3H7z" /></svg>
+          </button>
+          <button id="btn-crop-top" class="icon-btn" title="Crop image (C)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v4H2v2h4v10h10v4h2v-4h4v-2H8V2zm4 6h6v6h2V6h-8z" /></svg>
+          </button>
+          <button id="btn-remove-top" class="icon-btn" title="Remove background" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 4.6L18.5 8l-4.7 1.4L12 14l-1.8-4.6L5.5 8l4.7-1.4zM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9zM6 15l.7 1.6 1.6.7-1.6.7L6 19.6l-.7-1.6-1.6-.7 1.6-.7z" /></svg>
+          </button>
+          <button id="btn-keep-top" class="icon-btn" title="Tap to keep: tap what you want to keep (or press and hold it)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v4.3l5.1.9A2 2 0 0 1 19.8 12.6L18.5 20H9.6L5 15.4l1.4-1.4L9 15.6zM4 3h3v2H4v3H2V3zm16 0h2v5h-2V5h-3V3z" /></svg>
+          </button>
+        </div>
+        <div class="stage-tools stage-extra" id="stage-tools" role="toolbar" aria-label="More tools">
+          <button id="btn-rot-left" class="icon-btn" title="Rotate left 90°" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 8.5A6 6 0 1 1 6 14H4a8 8 0 1 0 1.7-6.9L3 4.5V11h6.5z" /></svg>
+          </button>
+          <button id="btn-rot-right" class="icon-btn" title="Rotate right 90°" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.9 8.5A6 6 0 1 0 18 14h2a8 8 0 1 1-1.7-6.9L21 4.5V11h-6.5z" /></svg>
+          </button>
+          <button id="btn-flip-h" class="icon-btn" title="Flip horizontal" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v20h-2zM9 6v12L2 18zM15 6l7 12h-7zm2 7.5V16h1.5z" /></svg>
+          </button>
+          <button id="btn-flip-v" class="icon-btn" title="Flip vertical" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11h20v2H2zM6 9h12L6 2zM6 15l12 7V15zm7.5 2H16v1.5z" /></svg>
+          </button>
+          <span class="tools-sep" aria-hidden="true"></span>
+          <button id="btn-clear" class="icon-btn" title="Clear: close this image" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7zm3 3v7h2v-7zm4 0v7h2v-7z" /></svg>
+          </button>
+        </div>
+        </div>
+        <canvas id="view" tabindex="0" aria-label="Image editor"></canvas>
+
+        <div class="empty" id="empty">
+          <div class="drop-card">
+            <div class="hero-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="40" rx="6" class="hi-frame" /><path d="M14 44l12-14 9 10 6-7 9 11z" class="hi-hill" /><circle cx="44" cy="22" r="5" class="hi-sun" /></svg>
+            </div>
+            <h1>Paste an image to get started</h1>
+            <p class="sub">Remove its background, or turn it into a coloring page or clipart.</p>
+            <p>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> anywhere, drop a file here, or</p>
+            <div class="row center">
+              <button id="empty-open" class="btn primary">Choose an image</button>
+              <button id="empty-paste" class="btn">Paste from clipboard</button>
+            </div>
+            <p class="fine" id="privacy-line">Free, no sign-in. Your image is processed in this browser and is not uploaded.</p>
+          </div>
+        </div>
+
+        <div class="busy" id="busy" hidden>
+          <div class="busy-card" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div id="busy-text">Working…</div>
+            <div class="bar"><div id="busy-bar"></div></div>
+            <button id="busy-cancel" class="btn small">Cancel</button>
+          </div>
+        </div>
+
+        <div class="viewbar" id="viewbar" hidden>
+          <button id="zoom-out" class="icon-btn small" title="Zoom out (−)">−</button>
+          <span id="zoom-label" class="zoom-label">100%</span>
+          <button id="zoom-in" class="icon-btn small" title="Zoom in (+). Zoomed in, Ctrl+drag moves the image.">+</button>
+          <button id="zoom-fit" class="btn small" title="Fit to window (F)">Fit</button>
+          <button id="zoom-100" class="btn small" title="Actual pixels (1)">100%</button>
+          <span class="divider"></span>
+          <button id="btn-compare" class="btn small" title="Hold to see the original (or hold O)"><span class="long">Hold to </span>compare</button>
+          <span id="crop-quick" class="crop-quick" hidden>
+            <button id="crop-apply-2" class="btn small primary" title="Apply the crop (Enter)">apply crop</button>
+            <button id="crop-cancel-2" class="btn small" title="Cancel (Esc)">cancel</button>
+          </span>
+          <span id="status" class="status"></span>
+        </div>
+
+        <div class="drop-overlay" id="drop-overlay" hidden><div>Drop the image to open it</div></div>
+      </section>
+
+      <div class="panel-grip" id="panel-grip" title="Drag to resize the panel (double-click to reset)"></div>
+      <aside class="panel" id="panel">
+        <div class="move-bar" id="move-bar" title="Drag to reposition">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 3.6h-2.2V9h-2V5.1H8.8zM12 22.5l-3.2-3.6h2.2V15h2v3.9h2.2zM1.5 12l3.6-3.2v2.2H9v2H5.1v2.2zM22.5 12l-3.6 3.2v-2.2H15v-2h3.9V8.8z" /><circle cx="12" cy="12" r="2.2" /></svg>
+          <span>drag to move</span>
+        </div>        <div class="pgroup g1">
+        <section data-card="mode">
+          <h2>Mode</h2>
+          <div class="seg" id="mode-seg">
+            <button data-value="cutout" title="Remove the background, keep the photo">Cutout</button>
+            <button data-value="coloring" title="Black outlines on white, ready to print and colour in">Coloring page</button>
+            <button data-value="clipart" title="Redraw it as clipart: flat colours, simple shapes, dark outlines">Clipart</button>
+          </div>
+        </section>
+
+        <section data-card="coloring" id="coloring-section" hidden>
+          <h2>Coloring page</h2>
+          <label class="slider">
+            <span>Detail <output id="detail-out">50%</output></span>
+            <input type="range" id="color-detail" min="0" max="100" step="1" />
+          </label>
+          <label class="slider">
+            <span>Line thickness <output id="thick-out">2</output></span>
+            <input type="range" id="color-thickness" min="1" max="5" step="0.5" />
+          </label>
+          <label class="check"><input type="checkbox" id="color-subject" /> Only the subject (drop the background)</label>
+          <p class="hint">Less detail = fewer, cleaner lines.</p>
+        </section>
+
+        <section data-card="clipart" id="clipart-section" hidden>
+          <h2>Clipart</h2>
+          <label class="slider">
+            <span>Colours <output id="clip-colors-out">10</output></span>
+            <input type="range" id="clip-colors" min="4" max="24" step="1" />
+          </label>
+          <label class="slider">
+            <span>Simplify <output id="clip-simplify-out">50%</output></span>
+            <input type="range" id="clip-simplify" min="0" max="100" step="1" />
+          </label>
+          <label class="slider">
+            <span>Outline <output id="clip-outline-out">2</output></span>
+            <input type="range" id="clip-outline" min="0" max="5" step="0.5" />
+          </label>
+          <label class="check"><input type="checkbox" id="clip-subject" /> Only the subject (drop the background)</label>
+          <p class="hint">Fewer colours and more simplify = a flatter, bolder look.</p>
+        </section>
+
+        <section data-card="background" id="background-section">
+          <h2>Background</h2>
+          <div class="swatches" id="swatches">
+            <button class="swatch checker" data-bg="transparent" title="Transparent"></button>
+            <button class="swatch" data-bg="#ffffff" style="background:#ffffff" title="White"></button>
+            <button class="swatch" data-bg="#000000" style="background:#000000" title="Black"></button>
+            <button class="swatch" data-bg="#eef1f5" style="background:#eef1f5" title="Light grey"></button>
+            <button class="swatch" data-bg="#2f6bff" style="background:#2f6bff" title="Blue"></button>
+            <button class="swatch" data-bg="#18a058" style="background:#18a058" title="Green"></button>
+            <label class="swatch custom" title="Pick any colour"><input type="color" id="bg-color" value="#ffcc00" /></label>
+          </div>
+        </section>
+        </div>
+
+        <div class="pgroup g2">
+        <section data-card="fix">
+          <h2 id="fix-title">Fix the cutout</h2>
+          <div class="seg tools" id="tool-seg" role="radiogroup" aria-label="Tool">
+            <button data-value="erase" title="Erase leftover background (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l5 5-10 10H6l-3-3zM8 20h13v-2H10z" /></svg>Erase</button>
+            <button data-value="restore" title="Bring back parts of the subject (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21a4 4 0 0 1-4-4c0-2 2-3 2-5l4 4c-1 0-1 5-2 5zM10 15l-3-3L18 2l3 3z" /></svg>Restore</button>
+            <button data-value="keep" title="Tap what you want to keep; the engine selects it (K). Or press and hold the image."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v4.3l5.1.9A2 2 0 0 1 19.8 12.6L18.5 20H9.6L5 15.4l1.4-1.4L9 15.6zM4 3h3v2H4v3H2V3zm16 0h2v5h-2V5h-3V3z" /></svg>Keep</button>
+            <button data-value="crop" title="Crop the image (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v4H2v2h4v10h10v4h2v-4h4v-2H8V2zm4 6h6v6h2V6h-8z" /></svg>Crop</button>
+            <button data-value="select" title="Select part of the image to move, copy or delete (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h4v2H5v2H3zm6 0h6v2H9zm8 0h4v4h-2V5h-2zM3 9h2v6H3zm16 0h2v6h-2zM3 17h2v2h2v2H3zm16 0h2v4h-4v-2h2zM9 19h6v2H9z" /></svg>Select</button>
+            <button data-value="picker" title="Pick a colour from the image (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 2.3a2.4 2.4 0 0 1 3.4 3.4l-2.8 2.8 1.4 1.4-1.4 1.4-1.4-1.4-8 8H5.5L4 19.5 2.5 21 1 19.5 2.5 18 4 16.5v-3.4l8-8-1.4-1.4 1.4-1.4 1.4 1.4zM12 7.9l-6 6V17h3.1l6-6z" /></svg>Pick</button>
+            <button data-value="fill" title="Fill an area with the colour (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2l9 9-7 7a2 2 0 0 1-2.8 0L3 11.8a2 2 0 0 1 0-2.8L7.6 4.4 5.2 2l1.4-1.4zm-1 3.8L4.8 10H15zM20 14s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z" /></svg>Fill</button>
+          </div>
+          <div class="crop-bar" id="crop-bar" hidden>
+            <div class="seg" id="ratio-seg">
+              <button data-value="0" title="Any shape">Free</button>
+              <button data-value="orig" title="Same shape as the image">Original</button>
+              <button data-value="1" title="Square">1:1</button>
+              <button data-value="1.3333" title="Landscape">4:3</button>
+              <button data-value="0.75" title="Portrait">3:4</button>
+              <button data-value="1.7778" title="Wide">16:9</button>
+            </div>
+            <div class="dims" id="crop-size"></div>
+            <div class="row">
+              <button id="crop-apply" class="btn primary wide" title="Apply the crop (Enter)">Crop</button>
+              <button id="crop-cancel" class="btn" title="Cancel (Esc)">Cancel</button>
+            </div>
+            <p class="hint">Drag the corners to resize. Crop first for cleaner edges.</p>
+          </div>
+          <div class="tool-bar" id="keep-bar" hidden>
+            <div class="seg" id="keep-mode-seg">
+              <button data-value="add" title="Tapping adds to what is kept">Tap adds</button>
+              <button data-value="remove" title="Tapping takes parts away (or Alt+click / right-click)">Tap removes</button>
+              <button data-value="outline" title="Trace around it dot by dot; the engine follows your outline">Outline</button>
+            </div>
+            <div class="grid-btns">
+              <button id="keep-restart" class="btn small" title="Forget these taps">Start over</button>
+              <button id="keep-done" class="btn small primary" title="Finish">Done</button>
+              <button id="keep-finish" class="btn small primary wide2" title="Close the outline and keep what is inside (Enter)" hidden disabled>Finish outline</button>
+            </div>
+            <p class="hint" id="keep-hint">Tap the thing you want to keep. Tap more of it to add; Alt+click or right-click takes parts away. Tip: with no tool picked, press and hold the image.</p>
+          </div>
+          <div class="tool-bar" id="select-bar" hidden>
+            <div class="seg" id="select-shape-seg">
+              <button data-value="rect" title="Draw a rectangle">Rectangle</button>
+              <button data-value="free" title="Draw any shape by hand">Free-form</button>
+            </div>
+            <div class="grid-btns">
+              <button id="sel-all" class="btn small" title="Select the whole image (Ctrl+A)">Select all</button>
+              <button id="sel-invert" class="btn small" title="Select everything else">Invert</button>
+              <button id="sel-copy" class="btn small" title="Copy the selected part (Ctrl+C)" disabled>Copy</button>
+              <button id="sel-delete" class="btn small" title="Make the selected part transparent (Delete)" disabled>Delete</button>
+              <button id="sel-crop" class="btn small wide2" title="Crop the image to the selection" disabled>Crop to selection</button>
+            </div>
+            <label class="check"><input type="checkbox" id="sel-transparent" checked /> Transparent selection (see-through parts stay see-through when moved)</label>
+            <p class="hint">Drag inside the selection to move it. Paste into the image with Ctrl+V.</p>
+          </div>
+          <div class="tool-bar" id="erase-bar" hidden>
+            <div class="seg" id="erase-mode-seg">
+              <button data-value="brush" title="Paint the background away by hand">Brush</button>
+              <button data-value="auto" title="Click an area: everything connected of a similar colour is cleared, like Fill">Auto</button>
+            </div>
+            <label class="slider" id="erase-tol-row" hidden>
+              <span>Tolerance <output id="erase-tol-out">32</output></span>
+              <input type="range" id="erase-tol" min="0" max="128" step="1" value="32" />
+            </label>
+            <label class="check" id="erase-everywhere-row" hidden><input type="checkbox" id="erase-everywhere" /> Everywhere: clear that colour all around the cutout, not just the spot you click</label>
+            <p class="hint" id="erase-hint" hidden>Click leftover background to clear it. Raise the tolerance if some stays behind, lower it if too much goes.</p>
+            <button class="btn small" id="btn-clean-leftovers" title="Clear the bits of the old background that are still left, in one go">Clean leftovers</button>
+          </div>
+          <div class="tool-bar" id="paint-bar" hidden>
+            <div class="color-row">
+              <input type="color" id="paint-color" value="#ffffff" title="Fill colour" />
+              <output id="paint-hex">#ffffff</output>
+            </div>
+            <label class="slider" id="tolerance-row">
+              <span>Tolerance <output id="tol-out">32</output></span>
+              <input type="range" id="fill-tol" min="0" max="128" step="1" value="32" />
+            </label>
+            <p class="hint" id="paint-hint">Click the image to fill an area. Click a see-through area to fill it in.</p>
+          </div>
+          <div id="brush-controls">
+          <label class="slider">
+            <span>Brush size <output id="size-out">40</output></span>
+            <input type="range" id="brush-size" min="4" max="300" step="1" />
+          </label>
+          <label class="slider">
+            <span>Softness <output id="soft-out">50%</output></span>
+            <input type="range" id="brush-soft" min="0" max="100" step="1" />
+          </label>
+          <label class="slider">
+            <span>Strength <output id="strength-out">100%</output></span>
+            <input type="range" id="brush-strength" min="5" max="100" step="1" />
+          </label>
+          <label class="check"><input type="checkbox" id="ghost" /> Show the original faintly while restoring</label>
+          </div>
+          <p class="hint"><kbd>Alt</kbd> flips erase/restore · scroll to zoom</p>
+        </section>
+        </div>
+
+        <div class="pgroup g3">
+        <section data-card="actions" class="actions-row">
+          <div class="row">
+            <button id="btn-reset" class="btn small ghost wide" disabled>Reset my edits</button>
+            <button id="btn-redo-ai" class="btn small wide" title="Remove the background again with the current settings">Remove background</button>
+          </div>
+          <button id="btn-uncrop" class="btn small ghost wide" title="Go back to the image before the last crop" hidden>Undo crop</button>
+        </section>
+
+        <section data-card="edges" id="edges-section">
+          <h2>Edges</h2>
+          <div class="seg" id="edge-seg">
+            <button data-value="natural" title="Keep the engine's soft edges (best for hair)">Natural</button>
+            <button data-value="crisp" title="Tighter edges, fewer halos">Crisp</button>
+            <button data-value="soft" title="Slight feather">Soft</button>
+            <button data-value="hard" title="No transparency at the edge (logos, products)">Hard</button>
+          </div>
+        </section>
+        </div>
+
+        <div class="pgroup g4">
+        <section data-card="upscale">
+          <h2>Upscale image</h2>
+          <div class="field">
+            <span>Size</span>
+            <div class="seg" id="scale-seg">
+              <button data-value="1">1×</button>
+              <button data-value="2">2×</button>
+              <button data-value="4">4×</button>
+            </div>
+          </div>
+          <div class="dims" id="dims"></div>
+          <div class="field" id="method-field">
+            <span>Method</span>
+            <div class="seg" id="method-seg">
+              <button data-value="ai" title="Real-ESRGAN: adds real detail. Slower.">Engine (sharper)</button>
+              <button data-value="smooth" title="Plain resize. Instant.">Smooth (fast)</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-card="save">
+          <h2>Save</h2>
+          <div class="field">
+            <span>Area</span>
+            <div class="seg" id="crop-seg">
+              <button data-value="full">Whole image</button>
+              <button data-value="subject" title="Crop tightly around the subject">Fit subject</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Format</span>
+            <div class="seg" id="format-seg">
+              <button data-value="png" title="Keeps transparency">PNG</button>
+              <button data-value="webp" title="Smaller, keeps transparency">WebP</button>
+              <button data-value="jpeg" title="Smallest, no transparency">JPG</button>
+            </div>
+          </div>
+          <label class="check" id="clean-field"><input type="checkbox" id="clean-edges" /> Clean edge colours (removes halos)</label>
+          <div class="row">
+            <button id="btn-save" class="btn primary wide" title="Save (Ctrl+S)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 5v4h7V5zm4 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg>Save image
+            </button>
+            <button id="btn-copy" class="btn wide" title="Copy result (Ctrl+Shift+C)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11v13h-2V5H8zM4 7h11v14H4z" /></svg>Copy
+            </button>
+          </div>
+        </section>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="settings">
+      <form method="dialog" class="settings-form">
+        <h2>Settings</h2>
+
+        <fieldset>
+          <legend>Where the engine runs</legend>
+          <label class="radio"><input type="radio" name="processing" value="auto" /> <span><b>Automatic</b> – use the processing server when it is reachable, otherwise this device</span></label>
+          <label class="radio"><input type="radio" name="processing" value="device" /> <span><b>This device</b> – nothing leaves this computer</span></label>
+          <label class="radio"><input type="radio" name="processing" value="server" /> <span><b>Processing server</b> – for slow laptops: a stronger PC does the work</span></label>
+          <div class="server-row">
+            <input type="text" id="server-url" placeholder="Server address, e.g. 192.168.1.20:8765 (empty = this page's server)" spellcheck="false" autocomplete="off" />
+            <button type="button" id="server-test" class="btn small">Test</button>
+          </div>
+          <input type="password" id="access-code" placeholder="Access code (only if the server has one)" autocomplete="off" />
+          <p id="server-status" class="fine"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>On this device</legend>
+          <label class="radio"><input type="radio" name="model" value="fast" /> <span><b>Fast</b> – BiRefNet lite at 512 px. Good for most photos. ~95 MB download with a graphics chip, ~185 MB without.</span></label>
+          <label class="radio"><input type="radio" name="model" value="detailed" /> <span><b>Detailed</b> – BiRefNet lite at 1024 px. Sharper on big photos, about 4× slower. ~110 / ~215 MB.</span></label>
+          <label class="select">Processor
+            <select id="device">
+              <option value="auto">Graphics chip if it works, otherwise processor</option>
+              <option value="gpu">Graphics chip only (WebGPU)</option>
+              <option value="cpu">Processor only</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="refine" /> Refine edges against the full-size photo</label>
+          <label class="check"><input type="checkbox" id="auto-copy" /> Copy the result automatically when it is ready</label>
+          <p class="fine" id="device-info"></p>
+          <button type="button" id="clear-models" class="btn small ghost">Delete downloaded resources</button>
+          <button type="button" id="reset-layout" class="btn small ghost">Reset panel layout</button>
+        </fieldset>
+
+        <p class="fine">cutebg is free and open. Open-source components: BiRefNet (MIT), Real-ESRGAN (BSD-3-Clause), SlimSAM (Apache-2.0). <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Licences</a></p>
+        <div class="row end"><button class="btn primary" value="close">Done</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="unsaved">
+      <form method="dialog" class="unsaved-box">
+        <h2 id="unsaved-title">save your work?</h2>
+        <p id="unsaved-text">This image has changes you have not saved or copied.</p>
+        <div class="unsaved-btns">
+          <button class="btn primary" value="save">Save first</button>
+          <button class="btn" value="into" id="unsaved-into" hidden>Paste into this image</button>
+          <button class="btn" value="discard" id="unsaved-discard">Continue without saving</button>
+          <button class="btn ghost" value="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="history">
+      <div class="history-box">
+        <h2>history <button type="button" class="x" id="history-close" title="Close (Esc)">×</button></h2>
+        <p class="fine">Your copied and saved results, kept only in this browser on this computer. The newest 100 are kept.</p>
+        <div id="history-list" class="history-list"></div>
+        <p id="history-empty" class="history-empty" hidden>No history yet. Results show up here after you copy or save them.</p>
+        <div class="history-foot">
+          <label class="select-inline">clear
+            <select id="history-range">
+              <option value="3600000">last hour</option>
+              <option value="86400000">last 24 hours</option>
+              <option value="604800000">last 7 days</option>
+              <option value="0" selected>all time</option>
+            </select>
+          </label>
+          <button type="button" id="history-clear" class="btn small">clear history</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toasts" aria-live="polite"></div>
+  </body>
+</html>

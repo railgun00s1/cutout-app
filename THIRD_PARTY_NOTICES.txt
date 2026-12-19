@@ -1,0 +1,71 @@
+cutebg uses these open-source components. Thank you to their authors.
+
+AI MODELS
+---------
+BiRefNet (Peng Zheng et al.) - MIT License
+  https://github.com/ZhengPeng7/BiRefNet
+  Browser exports used: studioludens/birefnet-lite-512 (MIT),
+  onnx-community/BiRefNet_lite-ONNX (MIT). Downloaded from Hugging Face at
+  pinned revisions and checked against SHA-256 hashes before use.
+  The processing server uses rembg's "birefnet-general" export.
+
+Real-ESRGAN general x4v3 (Xintao Wang et al.) - BSD 3-Clause License
+  https://github.com/xinntao/Real-ESRGAN
+  models/realesrgan-general-x4v3.onnx is an ONNX export of the official
+  realesr-general-x4v3 and realesr-general-wdn-x4v3 weights, blended 50/50
+  (Real-ESRGAN's default denoise strength). See tools/convert_realesrgan.py.
+
+SlimSAM-77 (Zigeng Chen et al.) - Apache License 2.0
+  https://github.com/czg1225/SlimSAM
+  A compressed Segment Anything (Meta AI, Apache 2.0) used for tap to keep,
+  the outline tool and touch-up guided removal. Browser export used:
+  Xenova/slimsam-77-uniform (Apache-2.0), downloaded from Hugging Face at a
+  pinned revision and checked against SHA-256 hashes before use.
+
+SOFTWARE
+--------
+ONNX Runtime Web (Microsoft) - MIT License
+  https://github.com/microsoft/onnxruntime
+
+rembg (Daniel Gatis) - MIT License, used by the optional processing server
+  https://github.com/danielgatis/rembg
+
+IDEAS BORROWED (no code copied unless noted)
+-------------------------------------------
+bg0 (opencoredev) - Apache License 2.0 - https://github.com/opencoredev/bg0
+  Pinned BiRefNet revisions, WebGPU with automatic fallback to the CPU when a
+  GPU returns a broken mask, and an IndexedDB model cache for plain-http pages.
+Cutout Studio (jorgeadev) - AGPL-3.0 - https://github.com/jorgeadev/cutout-studio
+  Editor ideas only (erase/restore with Alt to flip, edge styles, hashed model
+  downloads). No code was taken from it.
+geek-at/removebg - MIT - https://github.com/geek-at/removebg
+  The idea of cleaning background colour out of soft edge pixels.
+
+
+Real-ESRGAN BSD 3-Clause License
+--------------------------------
+Copyright (c) 2021, Xintao Wang
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
